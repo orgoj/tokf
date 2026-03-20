@@ -59,8 +59,8 @@ pub enum HookAction {
         /// Hook protocol format (default: claude-code)
         #[arg(long, value_enum, default_value_t = HookFormat::ClaudeCode)]
         format: HookFormat,
-        /// Permission decision behavior (default: allow)
-        #[arg(long, value_enum, default_value_t = PermissionMode::Allow)]
+        /// Permission decision behavior (default: preserve)
+        #[arg(long, value_enum, default_value_t = PermissionMode::Preserve)]
         permission: PermissionMode,
     },
     /// Install the integration for the target tool
@@ -529,7 +529,7 @@ pub fn cmd_skill_install(global: bool) -> i32 {
     }
 }
 
-pub fn cmd_hook_handle(format: &HookFormat, permission: &PermissionMode) -> i32 {
+pub fn cmd_hook_handle(format: &HookFormat, permission: PermissionMode) -> i32 {
     // Return values (true = rewritten, false = pass-through) are intentionally
     // discarded: the hook must always exit 0 so it never blocks the IDE's command.
     match format {
