@@ -1,4 +1,4 @@
-command = "ruff format"
+command = ["ruff format", "uv run ruff format"]
 description = "Confirm ok or list files needing formatting"
 strip_ansi = true
 skip = [

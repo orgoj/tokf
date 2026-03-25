@@ -6,7 +6,7 @@
 # the user's `pytest` as typed and does the reduction here, over the complete
 # output — long tracebacks included.
 
-command = "pytest"
+command = ["pytest", "uv run pytest"]
 description = "Show failing assertions and the pass/fail summary"
 
 # Only flags that change what pytest *does*, rather than how much it prints.
