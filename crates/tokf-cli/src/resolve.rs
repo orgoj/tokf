@@ -39,6 +39,7 @@ pub fn find_filter(
     command_args: &[String],
     verbose: bool,
     no_cache: bool,
+    allow_file_variants: bool,
 ) -> anyhow::Result<Option<FilterMatch>> {
     let resolved = discover_filters(rt, no_cache)?;
     let words: Vec<&str> = command_args.iter().map(String::as_str).collect();
@@ -76,7 +77,11 @@ pub fn find_filter(
             }));
         }
 
-        let resolution = config::variant::resolve_variants(&filter.config, &resolved, cwd, verbose);
+        let resolution = if allow_file_variants {
+            config::variant::resolve_variants(&filter.config, &resolved, cwd, verbose)
+        } else {
+            config::variant::resolve_captured_variants(&filter.config, &resolved, verbose)
+        };
         let hash = tokf_common::hash::canonical_hash(&resolution.config)
             .unwrap_or_else(|_| filter.hash.clone());
         return Ok(Some(FilterMatch {

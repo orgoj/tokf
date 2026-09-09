@@ -21,6 +21,13 @@ const ERROR_PATTERNS: &[&str] = &[
     r"FAILED",
 ];
 
+/// Whether generic output contains a recognized error or warning.
+pub fn contains_errors(text: &str) -> bool {
+    let matcher = PatternMatcher::new(ERROR_PATTERNS, &[]);
+    text.lines()
+        .any(|line| matcher.classify(line) == super::patterns::LineKind::Interesting)
+}
+
 /// Extract errors and warnings from command output.
 ///
 /// Returns a summary header followed by error lines with context.
@@ -38,9 +45,7 @@ pub fn extract_errors(text: &str, exit_code: i32, context: usize) -> String {
 
     // Short output: still scan for errors to add context, but include everything
     if lines.len() < 10 {
-        let has_errors = lines
-            .iter()
-            .any(|l| matcher.classify(l) == super::patterns::LineKind::Interesting);
+        let has_errors = contains_errors(text);
         return if has_errors {
             format!("[tokf err] errors detected (exit code {exit_code})\n{text}")
         } else if exit_code != 0 {

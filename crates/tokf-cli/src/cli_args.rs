@@ -89,6 +89,28 @@ pub enum Commands {
         #[arg(trailing_var_arg = true, required = true)]
         command_args: Vec<String>,
     },
+    /// Filter output that another process already captured, without executing the command
+    Process {
+        /// Probe support for an integration protocol without reading stdin
+        #[arg(
+            long,
+            value_name = "NAME",
+            conflicts_with_all = ["protocol", "return_processor_status", "command", "exit_code"]
+        )]
+        supports_protocol: Option<String>,
+        /// Captured-output integration protocol
+        #[arg(long, value_name = "NAME", requires = "return_processor_status")]
+        protocol: Option<String>,
+        /// Return processor success/failure instead of the supplied command status
+        #[arg(long, requires = "protocol")]
+        return_processor_status: bool,
+        /// Original shell source (identity only; never executed)
+        #[arg(long, required_unless_present = "supports_protocol")]
+        command: Option<String>,
+        /// Exit status reported by the process that produced stdin
+        #[arg(long, required_unless_present = "supports_protocol")]
+        exit_code: Option<i32>,
+    },
     /// Generate shell completion scripts
     Completions {
         /// Target shell (bash, zsh, fish, powershell, elvish, nushell)

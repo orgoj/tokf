@@ -403,6 +403,47 @@ replace = "tokf summary {0}"
 
 To check whether a command already has a filter: `tokf which "cargo build"`.
 
+### Processing already-captured output
+
+`tokf process` filters a complete combined output stream supplied on stdin. The
+command string is identity only and is never executed:
+
+```sh
+tokf --no-mask-exit-code process \
+  --command='cargo test --workspace' \
+  --exit-code=101 \
+  < combined-output.txt
+```
+
+A dedicated filter is used only when the shell source is one static simple
+command and the filter has no `run` override. Compound, multiline, dynamic, and
+unknown commands use the conservative generic error/test/summary filters.
+Parser, resolver, processing, or history failures pass stdin through unchanged.
+Whenever output is compressed, the complete stdin is stored first and the
+`🗜️#ID` marker can be recovered with `tokf raw ID`.
+
+Integrations that must distinguish command failure from tokf processing failure
+use the stable `cca-v1` protocol:
+
+```sh
+tokf process --supports-protocol cca-v1
+
+tokf process --protocol cca-v1 --return-processor-status \
+  --command="$original_shell_source" \
+  --exit-code="$original_exit_code" \
+  < combined-output.txt
+```
+
+The probe exits zero only when the complete protocol is supported. In protocol
+mode, `--exit-code` selects filtering branches and history metadata but does not
+become tokf's process status. Tokf exits 0 only after writing and flushing the
+complete chosen stdout payload; processing or I/O failure exits 70. Protocol
+mode never prints the normal `Error: Exit code N` masking line. The integration
+retains and returns the original command status itself.
+
+Captured processing accepts UTF-8 text. Invalid UTF-8 is passed through
+byte-for-byte and is not stored in the text-based history database.
+
 ### Tracking and history
 
 Generic commands record to the same tracking database and history as `tokf run`, using filter names `_builtin/err`, `_builtin/test`, and `_builtin/summary`. Use `tokf raw last` to see the full uncompressed output.

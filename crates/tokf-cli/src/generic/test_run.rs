@@ -21,6 +21,13 @@ const FAILURE_PATTERNS: &[&str] = &[
     r"left.*right",       // Rust assert_eq! output
 ];
 
+/// Whether generic output contains a recognized test failure.
+pub fn contains_test_failures(text: &str) -> bool {
+    let matcher = PatternMatcher::new(FAILURE_PATTERNS, &[]);
+    text.lines()
+        .any(|line| matcher.classify(line) == LineKind::Interesting)
+}
+
 /// Summary line patterns (always kept).
 const SUMMARY_PATTERNS: &[&str] = &[
     r"(?i)^\s*test result:",

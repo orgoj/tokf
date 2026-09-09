@@ -3,6 +3,7 @@ pub mod types;
 pub(crate) mod bash_ast;
 pub mod capture;
 pub(crate) mod rules;
+mod static_command;
 pub(crate) mod transparent;
 pub(crate) mod user_config;
 pub(crate) mod worktree;
@@ -14,6 +15,7 @@ use bash_ast::{split_compound, strip_env_prefix};
 use rules::{apply_rules, should_skip};
 use types::{PipeConfig, RewriteConfig, RewriteOptions, RewriteRule};
 
+pub use static_command::{is_parseable, static_simple_words};
 pub use user_config::{load_local_wrapper_config, load_user_config};
 
 use crate::runtime::Runtime;
@@ -454,6 +456,9 @@ fn rewrite_compound(
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod bash_ast_multibyte_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod bash_ast_static_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod bash_ast_tests;

@@ -219,7 +219,7 @@ pub fn cmd_run(
     let filter_match = if cli.no_filter {
         None
     } else {
-        resolve::find_filter(rt, command_args, cli.verbose, cli.no_cache)?
+        resolve::find_filter(rt, command_args, cli.verbose, cli.no_cache, true)?
     };
 
     let words_consumed = filter_match.as_ref().map_or(0, |m| m.words_consumed);

@@ -20,6 +20,7 @@ mod marker;
 mod output;
 mod path_env;
 mod pipeline;
+mod process_cmd;
 mod publish_cmd;
 #[cfg(feature = "stdlib-publish")]
 mod publish_stdlib_cmd;
@@ -92,6 +93,31 @@ fn main() {
     }
 
     let cli = Cli::parse();
+    if let Commands::Process {
+        command,
+        exit_code,
+        protocol,
+        return_processor_status,
+        supports_protocol,
+    } = &cli.command
+    {
+        let status = supports_protocol.as_ref().map_or_else(
+            || {
+                process_cmd::cmd_process(
+                    &rt,
+                    process_cmd::ProcessRequest {
+                        command: command.as_deref(),
+                        exit_code: *exit_code,
+                        protocol: protocol.as_deref(),
+                        return_processor_status: *return_processor_status,
+                    },
+                    &cli,
+                )
+            },
+            |name| process_cmd::supports_protocol(name),
+        );
+        std::process::exit(status);
+    }
     let reporter = telemetry::init(&rt, cli.otel_export);
     if cli.verbose {
         match reporter.endpoint_description() {
@@ -143,6 +169,7 @@ fn main() {
                 },
             )
         }
+        Commands::Process { .. } => unreachable!("process exits before telemetry initialization"),
         Commands::Completions { shell } => completions_cmd::cmd_completions(*shell),
         Commands::Check { filter_path } => cmd_check(Path::new(filter_path)),
         Commands::Apply {

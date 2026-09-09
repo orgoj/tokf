@@ -217,6 +217,23 @@ fn file_variant_with_output_pattern_defers_on_no_file_match() {
 }
 
 #[test]
+fn captured_resolution_never_uses_local_file_detection() {
+    let parent = make_parent_with_variants(vec![make_variant(
+        "vitest",
+        vec!["vitest.config.ts"],
+        None,
+        None,
+        "npm/test-vitest",
+    )]);
+    let all_filters = vec![make_resolved("npm/test-vitest", "vitest")];
+
+    let result = resolve_captured_variants(&parent, &all_filters, false);
+
+    assert_eq!(result.config.command.first(), "npm test");
+    assert!(result.output_variants.is_empty());
+}
+
+#[test]
 fn invalid_output_pattern_regex_skips_variant() {
     let all_filters = vec![make_resolved("npm/test-mocha", "mocha")];
     let deferred = vec![DeferredVariant {

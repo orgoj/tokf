@@ -37,6 +37,24 @@ pub fn resolve_variants(
     cwd: &Path,
     verbose: bool,
 ) -> VariantResolution {
+    resolve_variants_inner(parent, all_filters, Some(cwd), verbose)
+}
+
+/// Resolve only variants that can be proven from captured output later.
+pub fn resolve_captured_variants(
+    parent: &FilterConfig,
+    all_filters: &[ResolvedFilter],
+    verbose: bool,
+) -> VariantResolution {
+    resolve_variants_inner(parent, all_filters, None, verbose)
+}
+
+fn resolve_variants_inner(
+    parent: &FilterConfig,
+    all_filters: &[ResolvedFilter],
+    cwd: Option<&Path>,
+    verbose: bool,
+) -> VariantResolution {
     let mut deferred = Vec::new();
 
     for variant in &parent.variant {
@@ -53,7 +71,8 @@ pub fn resolve_variants(
         }
 
         if has_files {
-            let file_match = variant.detect.files.iter().any(|f| cwd.join(f).exists());
+            let file_match =
+                cwd.is_some_and(|cwd| variant.detect.files.iter().any(|f| cwd.join(f).exists()));
             if file_match {
                 if let Some(cfg) = lookup_filter_by_name(&variant.filter, all_filters) {
                     if verbose {
